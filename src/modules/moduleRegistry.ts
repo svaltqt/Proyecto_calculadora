@@ -55,7 +55,8 @@ export const modules: ModuleEntry[] = [
       'Usa cada valor nuevo apenas se calcula. Con ω distinto de 1 se convierte en SOR.',
     formula:
       'x_i^{(k+1)} = (1-\\omega)\\, x_i^{(k)} + \\frac{\\omega}{a_{ii}}\\Big(b_i - \\sum_{j<i} a_{ij}\\, x_j^{(k+1)} - \\sum_{j>i} a_{ij}\\, x_j^{(k)}\\Big)',
-    status: 'coming-soon',
+    status: 'available',
+    component: lazy(() => import('@/modules/sor/SorPage')),
   },
   {
     id: 'newton',

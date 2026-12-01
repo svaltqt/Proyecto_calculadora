@@ -10,7 +10,7 @@ Calculadora web para el curso de Análisis Numérico. Resuelve sistemas de ecuac
 |---|---|---|
 | Factorización LU (Doolittle, sin pivoteo) | Disponible | Operaciones `f_q += λ·f_p`, L y U, Ly = b, Ux = y, det(A) y los planos del sistema en cada paso |
 | Jacobi | Disponible | Reordenar filas para lograr dominancia, tabla de iteraciones, trayectoria sobre los planos y convergencia |
-| Gauss-Seidel y SOR | Próximamente | Tabla de iteraciones y efecto de ω |
+| Gauss-Seidel y SOR | Disponible | Deslizador de ω (subrelajación, Gauss-Seidel, sobrerrelajación), trayectoria en escalera con Jacobi superpuesto y comparación de Jacobi, Gauss-Seidel y SOR |
 | Newton-Raphson 2×2 | Próximamente | Jacobiano, iteraciones y superficies |
 
 En todos los métodos:
