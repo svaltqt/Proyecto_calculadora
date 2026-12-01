@@ -20,6 +20,11 @@
       "quoteStyle": "single"
     }
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "markdown": {
     "formatter": {
       "enabled": false

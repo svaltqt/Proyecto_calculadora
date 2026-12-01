@@ -1,5 +1,93 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light dark;
+/*
+ * Light theme: graph paper. Dark theme: blueprint.
+ * Utilities like bg-paper or text-ink read these variables, so they switch
+ * with the system color scheme without dark: variants.
+ */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono:
+    "Atkinson Hyperlegible Mono Variable", ui-monospace, Consolas, monospace;
+
+  --color-paper: #f5f8fb;
+  --color-surface: #ffffff;
+  --color-ink: #18222f;
+  --color-muted: #5a6676;
+  --color-grid: #d3deea;
+  --color-accent: #2346a0;
+  --color-accent-soft: #e3eafa;
+  --color-ok: #17784f;
+  --color-ok-soft: #e2f3ea;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fbe5e3;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #0d1b2a;
+      --color-surface: #112236;
+      --color-ink: #e4ecf5;
+      --color-muted: #97a6ba;
+      --color-grid: #22364d;
+      --color-accent: #8fb2f5;
+      --color-accent-soft: #1a3458;
+      --color-ok: #5ed39c;
+      --color-ok-soft: #123a2c;
+      --color-bad: #ff8a80;
+      --color-bad-soft: #3d1c1f;
+    }
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Display formulas start at the left edge, like the text around them.
+ * Unlayered on purpose: KaTeX's own CSS is unlayered and would beat a layer.
+ */
+.formula .katex-display {
+  margin: 0;
+}
+
+.formula .katex-display > .katex {
+  text-align: left;
+}
+
+/* Millimetre paper: a minor line every 24px and a stronger one every 5 cells. */
+@utility graph-paper {
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(
+      color-mix(in srgb, var(--color-grid) 45%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-grid) 45%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: -1px -1px;
 }
