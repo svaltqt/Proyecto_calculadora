@@ -315,12 +315,14 @@ describe('properties', () => {
   });
 
   it('every reported error is max|xₖ − xₖ₋₁| and xₖ₊₁ = xₖ − J⁻¹F', () => {
+    // Parsing and derivative() are the slow part: build N-4 once, not per case.
+    const n4 = build(N4);
     fc.assert(
       fc.property(
         fc.double({ min: 0.5, max: 3, noNaN: true }),
         fc.double({ min: 0.5, max: 3, noNaN: true }),
         (x, y) => {
-          const { steps } = solve(N4, { x0: [x, y] });
+          const { steps } = newton(n4, { ...params, x0: [x, y] });
           for (let k = 1; k < steps.length; k++) {
             const previous = steps[k - 1];
             const diff = Math.max(
