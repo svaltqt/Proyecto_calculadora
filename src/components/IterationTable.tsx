@@ -17,6 +17,12 @@ interface IterationTableProps<TColumn extends string> {
   onSelect?: (k: number) => void;
   /** Name of the downloaded file, without extension. */
   fileName?: string;
+  /**
+   * Controlled decimals, e.g. shared with "Redondear como en clase" (HU-31).
+   * Without them the table keeps its own choice.
+   */
+  decimals?: number;
+  onDecimalsChange?: (decimals: number) => void;
 }
 
 const toolbarButton =
@@ -31,8 +37,15 @@ export function IterationTable<TColumn extends string>({
   selectedK,
   onSelect,
   fileName = 'iteraciones',
+  decimals: controlledDecimals,
+  onDecimalsChange,
 }: IterationTableProps<TColumn>) {
-  const [decimals, setDecimals] = useState<number>(6);
+  const [ownDecimals, setOwnDecimals] = useState<number>(6);
+  const decimals = controlledDecimals ?? ownDecimals;
+  const setDecimals = (next: number) => {
+    setOwnDecimals(next);
+    onDecimalsChange?.(next);
+  };
   const [notice, setNotice] = useState('');
   const decimalsId = useId();
 

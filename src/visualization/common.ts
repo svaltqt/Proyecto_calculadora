@@ -228,6 +228,92 @@ export function trajectoryTrace(
   return [path as Data, marker as Data];
 }
 
+/**
+ * Arrow heads on each segment of a path x⁽⁰⁾ → x⁽¹⁾ → …, pointing to the
+ * newer point. In 3D each head is two short barbs at the tip (`size` in
+ * axis units, smaller on short steps), as lines so they render everywhere;
+ * in 2D, arrow markers turned toward the previous point. Zero-length
+ * segments get no arrow. Returns [] when there is no segment.
+ */
+export function arrowHeadsTrace(
+  points: number[][],
+  {
+    color = SERIES_COLORS[1],
+    size = 0.3,
+  }: { color?: string; size?: number } = {},
+): Data[] {
+  if (points.length < 2) return [];
+  const is3D = (points[0]?.length ?? 0) >= 3;
+  if (!is3D) {
+    return [
+      {
+        type: 'scatter',
+        mode: 'markers',
+        name: 'Dirección',
+        x: points.map((point) => point[0]),
+        y: points.map((point) => point[1]),
+        marker: {
+          color,
+          symbol: 'arrow',
+          angleref: 'previous',
+          size: points.map((_, i) => (i === 0 ? 0 : 13)),
+        },
+        showlegend: false,
+        hoverinfo: 'skip',
+      } as Data,
+    ];
+  }
+  // Each head is two barbs from the tip, drawn as lines split by nulls.
+  const coords: (number | null)[][] = [[], [], []];
+  for (let k = 1; k < points.length; k++) {
+    const tip = points[k];
+    const d = tip.map((value, i) => value - points[k - 1][i]);
+    const length = Math.hypot(...d);
+    if (!(length > 0) || !Number.isFinite(length)) continue;
+    const unit = d.map((value) => value / length);
+    // A short step gets a smaller head, so it never covers the segment.
+    const head = Math.min(size, 0.4 * length);
+    const side = perpendicular(unit);
+    for (const sign of [1, -1]) {
+      const barb = tip.map(
+        (value, i) => value - head * unit[i] + sign * 0.5 * head * side[i],
+      );
+      for (let i = 0; i < 3; i++) coords[i].push(barb[i], tip[i], null);
+    }
+  }
+  if (coords[0].length === 0) return [];
+  return [
+    {
+      type: 'scatter3d',
+      mode: 'lines',
+      name: 'Dirección',
+      x: coords[0],
+      y: coords[1],
+      z: coords[2],
+      line: { color, width: 5 },
+      showlegend: false,
+      hoverinfo: 'skip',
+    } as Data,
+  ];
+}
+
+/** A unit vector perpendicular to the unit vector u (3D). */
+function perpendicular(u: number[]): number[] {
+  // Cross u with the axis it is least aligned with.
+  const axis = [0, 1, 2].reduce((best, i) =>
+    Math.abs(u[i]) < Math.abs(u[best]) ? i : best,
+  );
+  const e = [0, 0, 0];
+  e[axis] = 1;
+  const c = [
+    u[1] * e[2] - u[2] * e[1],
+    u[2] * e[0] - u[0] * e[2],
+    u[0] * e[1] - u[1] * e[0],
+  ];
+  const norm = Math.hypot(...c);
+  return c.map((value) => value / norm);
+}
+
 /** A labeled point, e.g. the solution. */
 export function pointTrace(
   point: number[],

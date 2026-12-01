@@ -8,6 +8,9 @@ import {
   PARAM_DEFAULTS,
   parseDecimal,
   relaxationParamsSchema,
+  TOL_DECIMALS,
+  tolDecimalsSchema,
+  toleranceFromDecimals,
   tolSchema,
   validateParam,
 } from '@/core/validators/params';
@@ -182,5 +185,38 @@ describe('formatCompact', () => {
     expect(formatCompact(Number.NaN)).toBe('NaN');
     expect(formatCompact(Number.POSITIVE_INFINITY)).toBe('∞');
     expect(formatCompact(Number.NEGATIVE_INFINITY)).toBe('-∞');
+  });
+});
+
+describe('tolerance as n decimals (HU-05)', () => {
+  it('is 0.5·10⁻ⁿ, as in class: 4 decimals → 0.00005', () => {
+    expect(toleranceFromDecimals(4)).toBe(0.00005);
+    expect(toleranceFromDecimals(1)).toBe(0.05);
+    expect(toleranceFromDecimals(7)).toBe(5e-8);
+  });
+
+  it('stays inside the tolerance limits for every allowed n', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: TOL_DECIMALS.min, max: TOL_DECIMALS.max }),
+        (n) => {
+          expect(tolDecimalsSchema.safeParse(n).success).toBe(true);
+          expect(tolSchema.safeParse(toleranceFromDecimals(n)).success).toBe(
+            true,
+          );
+        },
+      ),
+    );
+  });
+
+  it('rejects decimals out of range', () => {
+    expect(validateParam(tolDecimalsSchema, '0')).toEqual({
+      ok: false,
+      error: 'Los decimales deben ser al menos 1.',
+    });
+    expect(validateParam(tolDecimalsSchema, '2.5')).toEqual({
+      ok: false,
+      error: 'Los decimales deben ser un número entero.',
+    });
   });
 });
