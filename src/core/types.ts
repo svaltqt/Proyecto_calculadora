@@ -1,0 +1,37 @@
+export type Matrix = number[][];
+export type Vector = number[];
+
+/**
+ * Outcome of a validator. Errors block the computation; warnings are shown
+ * but let it run. Messages are user-facing, so they are written in Spanish.
+ */
+export type ValidationResult =
+  | { ok: true; errors: []; warnings: string[] }
+  | { ok: false; errors: [string, ...string[]]; warnings: string[] };
+
+/**
+ * One row of an iteration table. `values` holds one number per column,
+ * keyed by column name (e.g. 'x1', 'x2' or 'f1', 'detJ').
+ * `error` is null for k = 0, where there is no previous iterate.
+ */
+export interface IterationRow<TColumn extends string = string> {
+  k: number;
+  values: Record<TColumn, number>;
+  error: number | null;
+}
+
+/** Outcome of a verifier: ok is true when residual < tolerance. */
+export interface VerificationResult {
+  ok: boolean;
+  residual: number;
+  tolerance: number;
+}
+
+/** What every method algorithm returns. */
+export interface MethodResult<TSolution, TStep> {
+  solution: TSolution;
+  steps: TStep[];
+  warnings: string[];
+  converged: boolean;
+  iterations: number;
+}
