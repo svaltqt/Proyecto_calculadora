@@ -1,0 +1,23 @@
+# Render Blueprint (HU-29): https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    runtime: static
+    name: calculadora-metodos-numericos
+    branch: master
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    # Deploy only after every GitHub check on the commit passes (the CI workflow).
+    autoDeployTrigger: checksPass
+    envVars:
+      # Same major as local development; Vite 8 needs Node 20.19+.
+      - key: NODE_VERSION
+        value: "24"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      # Vite fingerprints everything in /assets, so it can be cached forever.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
