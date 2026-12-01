@@ -58,7 +58,9 @@ Como estudiante quiero ayudas para escribir f(x, y) para no pelear con la sintax
 Como estudiante quiero que la tolerancia, las iteraciones máximas y ω vengan prellenados y explicados para no adivinar qué poner.
 - Valores por defecto: tol = 1e-6, maxIter = 100, ω = 1.25.
 - La tolerancia se puede escribir directamente (por ejemplo `1e-6`) o como **n decimales**, como en clase: tol = 0.5·10⁻ⁿ (4 decimales → tol = 0.00005).
-- El punto inicial x⁽⁰⁾ se puede editar en todos los métodos iterativos (Jacobi, Gauss-Seidel/SOR y Newton). Por defecto es 0.
+- El punto inicial x⁽⁰⁾ se puede editar en todos los métodos iterativos (Jacobi, Gauss-Seidel/SOR y Newton).
+  - En los métodos lineales (Jacobi y Gauss-Seidel/SOR) es 0 por defecto.
+  - En Newton es el punto del ejemplo cargado, porque desde 0 el Jacobiano suele ser singular (en N-1, J(0, 0) no tiene inversa).
 - Los valores iniciales aceptan expresiones como `pi/9` o `sqrt(2)`. Por ejemplo, N-5 empieza en x⁽⁰⁾ = (π/9, π/6).
 - Cada parámetro tiene un ícono ⓘ con una explicación de una línea.
 - Los valores fuera de rango se bloquean con un mensaje del validador Zod.
@@ -83,7 +85,7 @@ Como estudiante quiero ejemplos listos (que convergen, que divergen y casos sing
 Como estudiante quiero que los pasos intermedios se redondeen como en el cuaderno para comparar mis cuentas con las de la app.
 - Un interruptor **Redondear como en clase** redondea cada paso intermedio a n decimales, los mismos de la tabla (HU-06).
 - Está apagado por defecto: sin él, todo se calcula con precisión completa.
-- Con el interruptor activo se reproducen los valores de la diapositiva. Por ejemplo, en N-1 la iteración 2 da (1.999, 3.0022), como en clase, en vez de (1.9987, 3.0023).
+- Con el interruptor activo se reproducen los pasos del cuaderno: cada operación intermedia se redondea a n decimales. Se acepta una diferencia de hasta 5·10⁻⁴ con la diapositiva cuando se debe a redondeos del profesor que no están especificados. Por ejemplo, en N-1 la iteración 1 da (2.0360, 2.8439), igual que en clase, y la iteración 2 da (1.9987, 3.0023) frente a (1.999, 3.0022) de la diapositiva.
 
 ---
 
@@ -224,10 +226,10 @@ Como estudiante quiero ver las superficies y los planos tangentes para entender 
 ## Épica 5 — Calidad y despliegue
 
 ### HU-28 · Integración continua · M
-Como desarrollador quiero que cada PR ejecute `biome check`, `tsc --noEmit`, `vitest run` y `vite build` para no romper `main`.
+Como desarrollador quiero que cada PR ejecute `biome check`, `tsc -b`, `vitest run` y `vite build` para no romper `master`.
 
 ### HU-29 · Despliegue en Render · M
-Como estudiante quiero abrir la calculadora desde una URL pública que se actualice sola al mergear a `main`.
+Como estudiante quiero abrir la calculadora desde una URL pública que se actualice sola al mergear a `master`.
 
 ---
 
