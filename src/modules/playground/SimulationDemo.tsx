@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ConvergenceChart } from '@/components/ConvergenceChart';
 import { IterationTable } from '@/components/IterationTable';
 import { Plot3D } from '@/components/Plot3D';
+import { StepExplainer } from '@/components/StepExplainer';
 import { StepPlayer } from '@/components/StepPlayer';
 import { Tex } from '@/components/Tex';
 import { systemLatex } from '@/core/latex';
@@ -21,6 +22,7 @@ import {
   LU2,
   LU2_SOLUTION,
   simulatedTrajectory,
+  stepExplanation,
   trajectoryRows,
 } from './lu2Demo';
 
@@ -161,6 +163,10 @@ export function SimulationDemo() {
 
       <div className="mt-6 border-grid border-y py-4">
         <StepPlayer step={step} lastStep={lastStep} onStepChange={setStep} />
+      </div>
+
+      <div className="mt-6">
+        <StepExplainer {...stepExplanation(points, step, DEMO_TOLERANCE)} />
       </div>
 
       <div className="mt-6">
