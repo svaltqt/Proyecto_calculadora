@@ -23,7 +23,6 @@ jobs:
             const pr = context.payload.pull_request;
             const branch = pr.head.ref;
             const exempt = /^(chore|docs)\//.test(branch);
-            const text = `${pr.title}\n${pr.body ?? ''}`;
 
             // 1. Catálogo de HU desde docs/historias-usuario.md
             const doc = fs.readFileSync('docs/historias-usuario.md', 'utf8');
@@ -40,38 +39,51 @@ jobs:
               });
             });
 
-            // 2. HU citadas en título + descripción (con rangos)
+            // 2. HU citadas: solo en el título y en la línea "HU:" de la descripción.
+            //    Las notas del resto del texto no cuentan. Los comentarios HTML
+            //    de la plantilla se quitan antes de buscar la línea.
+            const body = (pr.body ?? '').replace(/<!--[\s\S]*?-->/g, '');
+            const huLineMatch = body.match(/^[ \t]*HU:(.*)$/m);
+            const huLine = huLineMatch ? huLineMatch[1].trim() : null;
+            const scoped = `${pr.title}\n${huLine ?? ''}`;
+
             const pad = (n) => `HU-${String(n).padStart(2, '0')}`;
             const refs = new Set();
-            for (const m of text.matchAll(/HU-(\d+)\s*(?:a|\.\.|–|—)\s*HU-(\d+)/g)) {
+            for (const m of scoped.matchAll(/HU-(\d+)\s*(?:a|\.\.|–|—)\s*HU-(\d+)/g)) {
               const [a, b] = [Number(m[1]), Number(m[2])].sort((x, y) => x - y);
               for (let n = a; n <= b; n++) refs.add(pad(n));
             }
-            for (const m of text.matchAll(/HU-(\d+)/g)) refs.add(pad(Number(m[1])));
+            for (const m of scoped.matchAll(/HU-(\d+)/g)) refs.add(pad(Number(m[1])));
             const ids = [...refs].sort();
             const unknown = ids.filter((id) => !catalog.has(id));
             const valid = ids.filter((id) => catalog.has(id));
+            const missingLine = huLine === null && !exempt;
 
             // 3. Comentario con el resumen y los criterios
             const marker = '<!-- hu-check -->';
-            let body = `${marker}\n## 🎯 Historias de usuario de este PR\n\n`;
+            let comment = `${marker}\n## 🎯 Historias de usuario de este PR\n\n`;
+            if (missingLine) {
+              comment +=
+                '❌ La descripción no tiene la línea `HU:`. Agrega una línea que empiece por `HU:` ' +
+                'con las HU del PR, por ejemplo `HU: HU-13, HU-14` o `HU: HU-13 a HU-16`.\n\n';
+            }
             if (valid.length) {
-              body += '| HU | Título | Prioridad |\n|---|---|---|\n';
+              comment += '| HU | Título | Prioridad |\n|---|---|---|\n';
               for (const id of valid) {
                 const hu = catalog.get(id);
-                body += `| **${id}** | ${hu.title} | ${hu.priority} |\n`;
+                comment += `| **${id}** | ${hu.title} | ${hu.priority} |\n`;
               }
-              body += '\n';
+              comment += '\n';
               for (const id of valid) {
-                body += `<details><summary>Criterios de ${id}</summary>\n\n${catalog.get(id).body}\n\n</details>\n`;
+                comment += `<details><summary>Criterios de ${id}</summary>\n\n${catalog.get(id).body}\n\n</details>\n`;
               }
             } else if (exempt) {
-              body += `Rama \`${branch}\` de configuración: no requiere HU.\n`;
-            } else {
-              body += '❌ Este PR no indica ninguna HU. Agrega `HU: HU-xx` en la descripción.\n';
+              comment += `Rama \`${branch}\` de configuración: no requiere HU.\n`;
+            } else if (!missingLine) {
+              comment += '❌ La línea `HU:` no cita ninguna HU. Escribe al menos una, por ejemplo `HU: HU-07`.\n';
             }
             if (unknown.length) {
-              body += `\n❌ Estas HU no existen en \`docs/historias-usuario.md\`: ${unknown.join(', ')}\n`;
+              comment += `\n❌ Estas HU no existen en \`docs/historias-usuario.md\`: ${unknown.join(', ')}\n`;
             }
 
             const { owner, repo } = context.repo;
@@ -79,21 +91,28 @@ jobs:
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
             const previous = comments.find((c) => c.body?.includes(marker));
             if (previous) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body: comment });
             } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: comment });
             }
 
-            // 4. Etiquetas HU-xx en el PR (no bloquea si falla)
-            if (valid.length) {
-              try {
-                await github.rest.issues.addLabels({ owner, repo, issue_number, labels: valid });
-              } catch (e) {
-                core.warning(`No se pudieron poner etiquetas: ${e.message}`);
+            // 4. Etiquetas HU-xx: agrega las citadas y quita las que ya no lo están.
+            //    Las demás etiquetas del PR no se tocan. No bloquea si falla.
+            try {
+              const current = await github.paginate(github.rest.issues.listLabelsOnIssue, { owner, repo, issue_number });
+              const currentHu = current.map((l) => l.name).filter((name) => /^HU-\d+$/.test(name));
+              const toAdd = valid.filter((id) => !currentHu.includes(id));
+              const toRemove = currentHu.filter((name) => !valid.includes(name));
+              if (toAdd.length) await github.rest.issues.addLabels({ owner, repo, issue_number, labels: toAdd });
+              for (const name of toRemove) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
               }
+            } catch (e) {
+              core.warning(`No se pudieron sincronizar las etiquetas: ${e.message}`);
             }
 
             // 5. Resultado del check
-            if (unknown.length) core.setFailed(`HU inexistentes: ${unknown.join(', ')}`);
+            if (missingLine) core.setFailed('La descripción del PR no tiene la línea "HU:".');
+            else if (unknown.length) core.setFailed(`HU inexistentes: ${unknown.join(', ')}`);
             else if (!valid.length && !exempt) core.setFailed('El PR no referencia ninguna HU.');
             else core.info(`HU del PR: ${valid.join(', ') || 'ninguna (rama exenta)'}`);
