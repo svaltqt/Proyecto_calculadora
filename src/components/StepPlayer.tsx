@@ -107,7 +107,7 @@ export function StepPlayer({ step, lastStep, onStepChange }: StepPlayerProps) {
         </button>
       </div>
 
-      <div className="flex min-w-48 flex-1 items-center gap-3">
+      <div className="flex min-w-48 flex-1 basis-full items-center gap-3 sm:basis-auto">
         <label htmlFor={sliderId} className="font-medium text-sm">
           Paso
         </label>
@@ -124,7 +124,7 @@ export function StepPlayer({ step, lastStep, onStepChange }: StepPlayerProps) {
         />
         <output
           htmlFor={sliderId}
-          className="min-w-20 font-mono text-sm tabular-nums"
+          className="min-w-20 whitespace-nowrap font-mono text-sm tabular-nums"
         >
           k = {current}/{lastStep}
         </output>

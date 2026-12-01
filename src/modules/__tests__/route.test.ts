@@ -46,4 +46,10 @@ describe('moduleRegistry', () => {
       }
     }
   });
+
+  it('makes LU available with its page', () => {
+    const lu = modules.find((module) => module.id === 'lu');
+    expect(lu?.status).toBe('available');
+    expect(lu?.component).toBeDefined();
+  });
 });
