@@ -1,8 +1,5 @@
-import Plotly, {
-  type Config,
-  type Layout,
-  type PlotlyHTMLElement,
-} from 'plotly.js-dist-min';
+import type { Config, Layout, PlotlyHTMLElement } from 'plotly.js-dist-min';
+import Plotly from 'plotly.js-dist-min';
 import { useEffect, useMemo, useRef } from 'react';
 import { usePlotTheme } from '@/components/plot/plotTheme';
 import { convergenceTraces, logRange } from '@/visualization/convergence';

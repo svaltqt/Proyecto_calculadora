@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { PageFallback } from '@/components/PageFallback';
 import { Tex } from '@/components/Tex';
 import { findModule } from '@/modules/moduleRegistry';
 import { homeHref } from '@/modules/route';
@@ -30,7 +32,11 @@ export function ModulePage({ id }: ModulePageProps) {
 
   if (module.status === 'available') {
     const Component = module.component;
-    return <Component />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <Component />
+      </Suspense>
+    );
   }
 
   return (

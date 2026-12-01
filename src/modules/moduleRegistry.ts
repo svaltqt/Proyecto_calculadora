@@ -1,6 +1,15 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, LazyExoticComponent } from 'react';
 
 export type ModuleStatus = 'available' | 'coming-soon';
+
+/**
+ * A module page. Register it with React.lazy, e.g.
+ * `component: lazy(() => import('@/modules/lu/LuPage'))`, so its code and
+ * heavy libraries (mathjs, Plotly) stay out of the initial bundle.
+ */
+export type ModuleComponent =
+  | LazyExoticComponent<ComponentType>
+  | ComponentType;
 
 interface ModuleInfo {
   /** Used in the URL: #/<id>. */
@@ -14,7 +23,7 @@ interface ModuleInfo {
 /** An available module must provide its component; a coming-soon one has none. */
 export type ModuleEntry = ModuleInfo &
   (
-    | { status: 'available'; component: ComponentType }
+    | { status: 'available'; component: ModuleComponent }
     | { status: 'coming-soon'; component?: undefined }
   );
 

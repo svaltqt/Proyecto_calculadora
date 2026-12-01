@@ -1,8 +1,5 @@
-import Plotly, {
-  type Config,
-  type Data,
-  type Layout,
-} from 'plotly.js-dist-min';
+import type { Config, Data, Layout } from 'plotly.js-dist-min';
+import Plotly from 'plotly.js-dist-min';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePlotTheme } from '@/components/plot/plotTheme';
 import type { AxisRange, PlotRange } from '@/visualization/common';
