@@ -131,3 +131,16 @@ export const SOR_EXAMPLES: Example<SorExample>[] = [
     },
   },
 ];
+
+/** ω when the page opens and the value «Restablecer» goes back to (HU-05). */
+export const SOR_DEFAULT_OMEGA: number = PARAM_DEFAULTS.omega;
+
+/**
+ * What the page shows when it opens: the system of GS-4 with the default
+ * ω = 1.25 (HU-05). The examples keep their own ω: loading a GS exercise
+ * still sets ω = 1.
+ */
+export function initialSorSettings(): SorExample {
+  const { data } = SOR_EXAMPLES[2];
+  return { ...data, omega: SOR_DEFAULT_OMEGA };
+}

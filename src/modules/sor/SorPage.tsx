@@ -34,7 +34,12 @@ import { sorEpsilon, verifySor } from '@/core/verifiers/sor';
 import { texNumber, vectorTex } from '@/modules/jacobi/explain';
 import { clampStep } from '@/visualization/player';
 import { sorErrors, sorScene } from '@/visualization/sor';
-import { SOR_EXAMPLES, type SorExample } from './examples';
+import {
+  initialSorSettings,
+  SOR_DEFAULT_OMEGA,
+  SOR_EXAMPLES,
+  type SorExample,
+} from './examples';
 import { explainSorStep } from './explain';
 
 type Tab = 'tabla' | 'simulador' | 'comparar';
@@ -66,7 +71,8 @@ const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const superscript = (k: number) =>
   String(k).replace(/\d/g, (d) => SUPERSCRIPTS[Number(d)]);
 
-const DEFAULT_EXAMPLE = SOR_EXAMPLES[2].data;
+/** GS-4 with ω = 1.25 (HU-05). */
+const DEFAULT_EXAMPLE = initialSorSettings();
 
 /** Module of HU-20 to HU-23 (with HU-05, HU-30 and HU-31): Gauss-Seidel/SOR. */
 export default function SorPage() {
@@ -305,7 +311,7 @@ export default function SorPage() {
           id="sor-omega-valor"
           {...PARAM_FIELDS.omega}
           label="Valor exacto de ω"
-          defaultValue={1}
+          defaultValue={SOR_DEFAULT_OMEGA}
           value={omega}
           onChange={setOmega}
           onValidityChange={setOmegaValid}
