@@ -6,6 +6,7 @@ import { Tex } from '@/components/Tex';
 import { parseExpression } from '@/core/parsers/expression';
 import { draftFromSystem, exampleDraft, readDraft } from '@/core/systemDraft';
 import type { LinearSystem } from '@/core/types';
+import { SimulationDemo } from '@/modules/playground/SimulationDemo';
 
 function matrixLatex(rows: number[][]): string {
   return `\\begin{bmatrix}${rows.map((row) => row.join(' & ')).join(' \\\\ ')}\\end{bmatrix}`;
@@ -109,6 +110,14 @@ export function PlaygroundPage() {
             ? 'Las dos expresiones son válidas.'
             : 'Falta al menos una expresión válida.'}
         </p>
+      </section>
+
+      <section className="mt-12 border-grid border-t pt-10">
+        <h2 className="font-semibold text-xl">Motor de simulación</h2>
+        <p className="mt-1 mb-6 max-w-[65ch] text-muted">
+          Gráficas, reproductor de pasos y convergencia, con datos de ejemplo.
+        </p>
+        <SimulationDemo />
       </section>
     </div>
   );
