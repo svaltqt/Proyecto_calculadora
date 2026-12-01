@@ -9,12 +9,20 @@ export interface LuInput {
   tol: number;
 }
 
+/**
+ * Any JS number, NaN and ±Infinity included: z.number() would reject them
+ * with a generic message, but validateLu reports them by row and column.
+ */
+const anyNumber = z.custom<number>((value) => typeof value === 'number', {
+  error: 'Todos los valores deben ser números.',
+});
+
 const shapeSchema = z.object({
   A: z
-    .array(z.array(z.number()), { error: 'A debe ser una matriz de números.' })
+    .array(z.array(anyNumber), { error: 'A debe ser una matriz de números.' })
     .min(2, 'El sistema debe tener al menos 2 ecuaciones.')
     .max(6, 'El sistema puede tener como máximo 6 ecuaciones.'),
-  b: z.array(z.number(), { error: 'b debe ser un vector de números.' }),
+  b: z.array(anyNumber, { error: 'b debe ser un vector de números.' }),
   tol: tolSchema,
 });
 
