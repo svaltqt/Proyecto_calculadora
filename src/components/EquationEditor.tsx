@@ -40,7 +40,7 @@ const PALETTE: PaletteKey[] = [
   {
     label: 'log',
     title: 'Logaritmo en base 10',
-    snippet: { before: 'log10(', after: ')' },
+    snippet: { before: 'log(', after: ')' },
   },
   { label: 'π', title: 'Número pi', snippet: { before: 'pi' } },
   { label: 'e', title: 'Número e', snippet: { before: 'e' } },
@@ -57,7 +57,10 @@ export interface EquationTemplate {
   values: string[];
 }
 
-/** One-click templates of HU-04 for a 2×2 system f₁ = 0, f₂ = 0. */
+/**
+ * One-click templates for a 2×2 system f₁ = 0, f₂ = 0: the three of HU-04
+ * and two from the course slides (N-1 and N-4 in docs/ejercicios-curso.md).
+ */
 export const SYSTEM_TEMPLATES: EquationTemplate[] = [
   { label: 'Circunferencia y recta', values: ['x^2 + y^2 - 4', 'x - y'] },
   { label: 'Parábola y elipse', values: ['y - x^2 + 1', 'x^2/4 + y^2 - 1'] },
@@ -65,6 +68,11 @@ export const SYSTEM_TEMPLATES: EquationTemplate[] = [
     label: 'Sistema con exp y sin',
     values: ['exp(x) + y - 2', 'sin(x) + y^2 - 1'],
   },
+  {
+    label: 'Ejemplo de clase',
+    values: ['x^2 + x*y - 10 = 0', 'y + 3x*y^2 = 57'],
+  },
+  { label: 'Mezcla química', values: ['x^2 + y^2 = 4', 'e^x - y = 1'] },
 ];
 
 interface EquationEditorProps {
@@ -169,7 +177,8 @@ export function EquationEditor({
       <p className="mt-1 text-muted text-sm">
         Los botones escriben en el campo{' '}
         {labels.length > 1 ? `activo (${labels[active]})` : 'de abajo'}. Puedes
-        escribir 2x, 3xy o x(y+1) sin el signo «*», y ** equivale a ^.
+        escribir 2x, 3xy o x(y+1) sin el signo «*», ** equivale a ^ y se acepta
+        la ecuación completa con «=», por ejemplo y + 3xy^2 = 57.
       </p>
 
       <div className="mt-4 space-y-6">
@@ -211,10 +220,23 @@ export function EquationEditor({
                 aria-live="polite"
                 className="mt-2 min-h-8"
               >
-                {result.ok && (
+                {result.ok && result.equationTex === null && (
                   <div className="formula overflow-x-auto">
                     <Tex math={`${result.tex} = 0`} display />
                   </div>
+                )}
+                {result.ok && result.equationTex !== null && (
+                  <>
+                    <div className="formula overflow-x-auto">
+                      <Tex math={result.equationTex} display />
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-muted text-sm">
+                      <span>Forma f(x, y) = 0:</span>
+                      <span className="overflow-x-auto">
+                        <Tex math={`${result.tex} = 0`} />
+                      </span>
+                    </div>
+                  </>
                 )}
                 {empty && (
                   <p className="text-muted text-sm">
