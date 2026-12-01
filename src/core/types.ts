@@ -20,6 +20,12 @@ export interface IterationRow<TColumn extends string = string> {
   error: number | null;
 }
 
+/** A column of an iteration table: which value to show and its header. */
+export interface IterationColumn<TColumn extends string = string> {
+  key: TColumn;
+  label: string;
+}
+
 /** Outcome of a verifier: ok is true when residual < tolerance. */
 export interface VerificationResult {
   ok: boolean;
