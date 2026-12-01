@@ -3,6 +3,7 @@ import Plotly from 'plotly.js-dist-min';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePlotTheme } from '@/components/plot/plotTheme';
 import type { AxisRange, PlotRange } from '@/visualization/common';
+import { legendLayout } from '@/visualization/legend';
 
 export interface Plot3DProps {
   traces: Data[];
@@ -83,13 +84,8 @@ export default function Plot3DView({
       plot_bgcolor: theme.surface,
       font: { family: theme.font, color: theme.ink },
       margin: { l: 0, r: 0, t: 8, b: 0 },
-      legend: {
-        orientation: 'h',
-        x: 0,
-        y: 1,
-        yanchor: 'bottom',
-        bgcolor: 'rgba(0,0,0,0)',
-      },
+      // Starts below the toolbar strip, so the toolbar never covers it.
+      legend: legendLayout(height),
       // Keep the user's camera and zoom when the traces change (e.g. stepping).
       uirevision: 'keep',
     };
@@ -111,7 +107,7 @@ export default function Plot3DView({
       xaxis: axis('x', range.x),
       yaxis: axis('y', range.y),
     } as Partial<Layout>;
-  }, [theme, is3D, range]);
+  }, [theme, is3D, range, height]);
 
   useEffect(() => {
     const element = container.current;
