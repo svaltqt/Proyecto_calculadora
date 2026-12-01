@@ -45,7 +45,8 @@ export const modules: ModuleEntry[] = [
       'Aproxima la solución de Ax = b calculando cada variable con los valores de la iteración anterior.',
     formula:
       'x_i^{(k+1)} = \\frac{1}{a_{ii}}\\Big(b_i - \\sum_{j \\ne i} a_{ij}\\, x_j^{(k)}\\Big)',
-    status: 'coming-soon',
+    status: 'available',
+    component: lazy(() => import('@/modules/jacobi/JacobiPage')),
   },
   {
     id: 'gauss-seidel',
