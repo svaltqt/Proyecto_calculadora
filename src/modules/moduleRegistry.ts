@@ -65,7 +65,8 @@ export const modules: ModuleEntry[] = [
       'Resuelve un sistema no lineal de dos ecuaciones usando el Jacobiano en cada paso.',
     formula:
       '\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - J\\big(\\mathbf{x}^{(k)}\\big)^{-1} F\\big(\\mathbf{x}^{(k)}\\big)',
-    status: 'coming-soon',
+    status: 'available',
+    component: lazy(() => import('@/modules/newton/NewtonPage')),
   },
 ];
 
