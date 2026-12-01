@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
+import { IterationTable } from '@/components/IterationTable';
 import { Plot3D } from '@/components/Plot3D';
+import { StepPlayer } from '@/components/StepPlayer';
 import { Tex } from '@/components/Tex';
 import { systemLatex } from '@/core/latex';
+import type { IterationColumn } from '@/core/types';
 import {
   autoRange,
   equalSpans,
@@ -10,9 +13,20 @@ import {
   SERIES_COLORS,
   trajectoryTrace,
 } from '@/visualization/common';
-import { LU2, LU2_SOLUTION, simulatedTrajectory } from './lu2Demo';
+import {
+  LU2,
+  LU2_SOLUTION,
+  simulatedTrajectory,
+  trajectoryRows,
+} from './lu2Demo';
 
 type Tab = 'datos' | 'simulador';
+
+const COLUMNS: IterationColumn<'x' | 'y' | 'z'>[] = [
+  { key: 'x', label: 'x' },
+  { key: 'y', label: 'y' },
+  { key: 'z', label: 'z' },
+];
 
 const tabButton = (active: boolean) =>
   `-mb-px border-b-2 px-4 py-2 font-medium ${active ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-ink'}`;
@@ -21,7 +35,10 @@ const tabButton = (active: boolean) =>
 export function SimulationDemo() {
   const [tab, setTab] = useState<Tab>('datos');
   const points = useMemo(() => simulatedTrajectory(), []);
-  const step = points.length - 1;
+  const rows = useMemo(() => trajectoryRows(points), [points]);
+  const lastStep = points.length - 1;
+  // One step shared by the player, the table and the plot.
+  const [step, setStep] = useState(0);
 
   const range = useMemo(
     () =>
@@ -110,6 +127,22 @@ export function SimulationDemo() {
           />
         </div>
       )}
+
+      <div className="mt-6 border-grid border-y py-4">
+        <StepPlayer step={step} lastStep={lastStep} onStepChange={setStep} />
+      </div>
+
+      <div className="mt-6">
+        <IterationTable
+          rows={rows}
+          columns={COLUMNS}
+          converged
+          caption="Iteraciones (simuladas)"
+          errorLabel="‖Δx‖∞"
+          selectedK={step}
+          onSelect={setStep}
+        />
+      </div>
     </div>
   );
 }

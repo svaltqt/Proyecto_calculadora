@@ -17,7 +17,7 @@ export const DEMO_TOLERANCE = 1e-3;
  * approaches at its own rate (y overshoots and oscillates), so the plot and
  * the table have something to show before a real method exists.
  */
-export function simulatedTrajectory(steps = 16): number[][] {
+export function simulatedTrajectory(steps = 18): number[][] {
   const rates = [0.6, -0.55, 0.7];
   return Array.from({ length: steps + 1 }, (_, k) =>
     LU2_SOLUTION.map((s, i) => s + (0 - s) * rates[i] ** k),
