@@ -121,9 +121,12 @@ export function jacobiColumns(names: string[]): IterationColumn[] {
   }));
 }
 
-/** Rows of the iteration table (HU-17): k, each component and the error. */
+/**
+ * Rows of the iteration table (HU-17): k, each component and the error.
+ * Also used by Gauss-Seidel/SOR, whose steps have the same fields.
+ */
 export function jacobiRows(
-  steps: JacobiStep[],
+  steps: Pick<JacobiStep, 'k' | 'x' | 'error'>[],
   names: string[],
 ): IterationRow[] {
   return steps.map((step) => ({
