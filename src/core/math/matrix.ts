@@ -179,8 +179,15 @@ function assertPivot(pivot: number, i: number, name: string): void {
   }
 }
 
-/** Solves Ly = b using only the lower triangle of L. */
-export function forwardSubstitution(L: Matrix, b: Vector): SubstitutionResult {
+/**
+ * Solves Ly = b using only the lower triangle of L. `round` is applied to
+ * every intermediate result (HU-31); by default nothing is rounded.
+ */
+export function forwardSubstitution(
+  L: Matrix,
+  b: Vector,
+  round: (x: number) => number = (x) => x,
+): SubstitutionResult {
   const n = assertSystem(L, b, 'L');
   const y = new Array<number>(n).fill(0);
   const steps: SubstitutionStep[] = [];
@@ -191,9 +198,9 @@ export function forwardSubstitution(L: Matrix, b: Vector): SubstitutionResult {
     let sum = 0;
     for (let j = 0; j < i; j++) {
       terms.push([L[i][j], y[j]]);
-      sum += L[i][j] * y[j];
+      sum = round(sum + round(L[i][j] * y[j]));
     }
-    y[i] = (b[i] - sum) / pivot;
+    y[i] = round(round(b[i] - sum) / pivot);
     steps.push({
       index: i,
       formula: substitutionFormula('y', i, b[i], terms, pivot, y[i]),
@@ -203,8 +210,15 @@ export function forwardSubstitution(L: Matrix, b: Vector): SubstitutionResult {
   return { solution: y, steps };
 }
 
-/** Solves Ux = y using only the upper triangle of U. Steps go from the last row up. */
-export function backwardSubstitution(U: Matrix, y: Vector): SubstitutionResult {
+/**
+ * Solves Ux = y using only the upper triangle of U. Steps go from the last
+ * row up. `round` is applied to every intermediate result (HU-31).
+ */
+export function backwardSubstitution(
+  U: Matrix,
+  y: Vector,
+  round: (x: number) => number = (x) => x,
+): SubstitutionResult {
   const n = assertSystem(U, y, 'U');
   const x = new Array<number>(n).fill(0);
   const steps: SubstitutionStep[] = [];
@@ -215,9 +229,9 @@ export function backwardSubstitution(U: Matrix, y: Vector): SubstitutionResult {
     let sum = 0;
     for (let j = i + 1; j < n; j++) {
       terms.push([U[i][j], x[j]]);
-      sum += U[i][j] * x[j];
+      sum = round(sum + round(U[i][j] * x[j]));
     }
-    x[i] = (y[i] - sum) / pivot;
+    x[i] = round(round(y[i] - sum) / pivot);
     steps.push({
       index: i,
       formula: substitutionFormula('x', i, y[i], terms, pivot, x[i]),
