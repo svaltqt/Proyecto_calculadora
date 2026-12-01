@@ -1,8 +1,19 @@
+import { AppLayout } from '@/components/AppLayout';
+import { HomePage } from '@/modules/HomePage';
+import { ModulePage } from '@/modules/ModulePage';
+import { useHashRoute } from '@/modules/useHashRoute';
+
 function App() {
+  const route = useHashRoute();
+
   return (
-    <h1 className="p-8 text-3xl font-bold text-blue-700 dark:text-blue-300">
-      Calculadora de Métodos Numéricos
-    </h1>
+    <AppLayout route={route}>
+      {route.kind === 'home' ? (
+        <HomePage />
+      ) : (
+        <ModulePage key={route.id} id={route.id} />
+      )}
+    </AppLayout>
   );
 }
 
