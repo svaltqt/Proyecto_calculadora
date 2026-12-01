@@ -18,6 +18,13 @@ En todos los métodos:
 - La solución se verifica con el residuo (‖Ax − b‖∞ < tol).
 - Puedes redondear cada paso a n decimales, como se hace en clase.
 
+## Manual de usuario
+
+Explica cómo ingresar los datos, cómo usar cada método con un ejemplo guiado del curso, cómo leer el simulador y la tabla, y qué hacer con cada mensaje de error.
+
+- [Manual en Markdown](docs/manual-usuario.md), para leerlo en GitHub.
+- [Manual en PDF](docs/Manual_de_Usuario_Calculadora.pdf), para descargarlo o imprimirlo.
+
 ## Correr en local
 
 Requisitos: Node 20.19 o superior (se usa Node 24) y npm.
