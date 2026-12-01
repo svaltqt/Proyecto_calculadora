@@ -50,7 +50,9 @@ Como estudiante quiero ayudas para escribir f(x, y) para no pelear con la sintax
   - `x1` y `x2` como alias de `x` e `y`.
 - Si hay un error, se señala la posición y se muestra un mensaje en español ("falta cerrar paréntesis", "variable z no permitida: usa solo x, y").
 - **Plantillas** de un clic: circunferencia y recta, parábola y elipse, sistema con exp/sin.
-- Atajos de teclado: `**` se convierte en `^` y `sqrt(` en `√(`.
+- Atajo de teclado: `**` se convierte en `^`.
+- √ se escribe como `sqrt()` en el campo y aparece como √ en la vista previa.
+- `log(` escrito a mano es el logaritmo en base 10 y `ln(` es el natural. La vista previa lo muestra explícitamente (log₁₀ y ln).
 
 ### HU-05 · Parámetros con valores por defecto y ayuda · M
 Como estudiante quiero que la tolerancia, las iteraciones máximas y ω vengan prellenados y explicados para no adivinar qué poner.
