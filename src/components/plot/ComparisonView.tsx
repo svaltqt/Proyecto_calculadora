@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { usePlotTheme } from '@/components/plot/plotTheme';
 import type { MethodRun } from '@/core/math/compareIterative';
 import { logRange } from '@/visualization/convergence';
+import { legendLayout } from '@/visualization/legend';
 import { comparisonTraces } from '@/visualization/sor';
 
 export interface ComparisonViewProps {
@@ -46,13 +47,8 @@ export default function ComparisonView({
       font: { family: theme.font, color: theme.ink },
       margin: { l: 64, r: 16, t: 8, b: 44 },
       showlegend: true,
-      legend: {
-        orientation: 'h',
-        x: 0,
-        y: 1,
-        yanchor: 'bottom',
-        bgcolor: 'rgba(0,0,0,0)',
-      },
+      // Starts below the toolbar strip, so the toolbar never covers it.
+      legend: legendLayout(height),
       xaxis: {
         ...axis,
         title: { text: 'k' },
@@ -73,7 +69,7 @@ export default function ComparisonView({
       hovermode: 'closest',
       uirevision: 'keep',
     } as Partial<Layout>;
-  }, [theme, runs, tolerance]);
+  }, [theme, runs, tolerance, height]);
 
   useEffect(() => {
     const element = container.current;
