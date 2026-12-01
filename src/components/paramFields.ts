@@ -3,6 +3,8 @@ import {
   maxIterSchema,
   omegaSchema,
   PARAM_DEFAULTS,
+  TOL_DECIMALS,
+  tolDecimalsSchema,
   tolSchema,
 } from '@/core/validators/params';
 
@@ -18,10 +20,17 @@ export interface ParamField {
 export const PARAM_FIELDS = {
   tol: {
     label: 'Tolerancia',
-    help: 'El método se detiene cuando el error entre dos iteraciones es menor que este valor.',
+    help: 'El método se detiene cuando el error entre dos iteraciones es menor o igual que este valor.',
     rangeText: 'Entre 1e-15 y 0.1',
     schema: tolSchema,
     defaultValue: PARAM_DEFAULTS.tol,
+  },
+  tolDecimals: {
+    label: 'Decimales exactos',
+    help: 'Como en clase: con n decimales exactos la tolerancia es 0.5·10⁻ⁿ (4 decimales → 0.00005).',
+    rangeText: `Entero entre ${TOL_DECIMALS.min} y ${TOL_DECIMALS.max}`,
+    schema: tolDecimalsSchema,
+    defaultValue: TOL_DECIMALS.default,
   },
   maxIter: {
     label: 'Iteraciones máximas',

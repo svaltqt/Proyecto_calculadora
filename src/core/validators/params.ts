@@ -29,6 +29,29 @@ export const omegaSchema = z
   .gt(0, 'ω debe ser mayor que 0.')
   .lt(2, 'ω debe ser menor que 2.');
 
+/** Limits of "n decimales": tol = 0.5·10⁻ⁿ must stay inside tolSchema. */
+export const TOL_DECIMALS = { min: 1, max: 14, default: 6 } as const;
+
+export const tolDecimalsSchema = z
+  .number({ error: 'Los decimales deben ser un número.' })
+  .int('Los decimales deben ser un número entero.')
+  .min(
+    TOL_DECIMALS.min,
+    `Los decimales deben ser al menos ${TOL_DECIMALS.min}.`,
+  )
+  .max(
+    TOL_DECIMALS.max,
+    `Los decimales deben ser como máximo ${TOL_DECIMALS.max}.`,
+  );
+
+/**
+ * Tolerance for "n decimales", as in class: tol = 0.5·10⁻ⁿ, so 4 decimals
+ * give 0.00005. Built from the literal 5e-(n+1) to avoid 0.5 * 10 ** -n noise.
+ */
+export function toleranceFromDecimals(decimals: number): number {
+  return Number(`5e-${decimals + 1}`);
+}
+
 /** Jacobi and Gauss-Seidel. */
 export const iterativeParamsSchema = z.object({
   tol: tolSchema,
