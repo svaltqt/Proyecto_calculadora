@@ -3,6 +3,7 @@ import Plotly from 'plotly.js-dist-min';
 import { useEffect, useMemo, useRef } from 'react';
 import { usePlotTheme } from '@/components/plot/plotTheme';
 import { convergenceTraces, logRange } from '@/visualization/convergence';
+import { legendLayout } from '@/visualization/legend';
 
 export interface ConvergenceViewProps {
   errors: (number | null)[];
@@ -55,13 +56,8 @@ export default function ConvergenceView({
       font: { family: theme.font, color: theme.ink },
       margin: { l: 64, r: 16, t: 8, b: 44 },
       showlegend: true,
-      legend: {
-        orientation: 'h',
-        x: 0,
-        y: 1,
-        yanchor: 'bottom',
-        bgcolor: 'rgba(0,0,0,0)',
-      },
+      // Starts below the toolbar strip, so the toolbar never covers it.
+      legend: legendLayout(height),
       xaxis: {
         ...axis,
         title: { text: 'k' },
@@ -80,7 +76,7 @@ export default function ConvergenceView({
       hovermode: 'closest',
       uirevision: 'keep',
     } as Partial<Layout>;
-  }, [theme, errors, tolerance]);
+  }, [theme, errors, tolerance, height]);
 
   const listening = useRef(false);
 
