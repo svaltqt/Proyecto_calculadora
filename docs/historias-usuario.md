@@ -44,6 +44,10 @@ Como estudiante quiero ayudas para escribir f(x, y) para no pelear con la sintax
 - **Paleta de botones** que inserta en la posición del cursor: `x`, `y`, `^`, `√`, `sin`, `cos`, `tan`, `exp`, `ln`, `log`, `π`, `e`, `( )`, `|x|`. Las funciones dejan el cursor dentro del paréntesis.
 - **Vista previa en vivo** en KaTeX de lo que se entendió (por ejemplo `x^2+y^2-4` se ve como x² + y² − 4).
 - Se acepta la multiplicación implícita: `2x`, `3xy`, `x(y+1)`.
+- Se acepta la notación de las diapositivas:
+  - `sen` como alias de `sin`.
+  - Ecuaciones con "=": `lhs = rhs` se convierte en `lhs − (rhs) = 0`. Por ejemplo, `y + 3xy^2 = 57` se lee como `y + 3xy^2 − (57) = 0`.
+  - `x1` y `x2` como alias de `x` e `y`.
 - Si hay un error, se señala la posición y se muestra un mensaje en español ("falta cerrar paréntesis", "variable z no permitida: usa solo x, y").
 - **Plantillas** de un clic: circunferencia y recta, parábola y elipse, sistema con exp/sin.
 - Atajos de teclado: `**` se convierte en `^` y `sqrt(` en `√(`.
@@ -51,12 +55,15 @@ Como estudiante quiero ayudas para escribir f(x, y) para no pelear con la sintax
 ### HU-05 · Parámetros con valores por defecto y ayuda · M
 Como estudiante quiero que la tolerancia, las iteraciones máximas y ω vengan prellenados y explicados para no adivinar qué poner.
 - Valores por defecto: tol = 1e-6, maxIter = 100, ω = 1.25.
+- La tolerancia se puede escribir directamente (por ejemplo `1e-6`) o como **n decimales**, como en clase: tol = 0.5·10⁻ⁿ (4 decimales → tol = 0.00005).
+- El punto inicial x⁽⁰⁾ se puede editar en todos los métodos iterativos (Jacobi, Gauss-Seidel/SOR y Newton). Por defecto es 0.
+- Los valores iniciales aceptan expresiones como `pi/9` o `sqrt(2)`. Por ejemplo, N-5 empieza en x⁽⁰⁾ = (π/9, π/6).
 - Cada parámetro tiene un ícono ⓘ con una explicación de una línea.
 - Los valores fuera de rango se bloquean con un mensaje del validador Zod.
 
 ### HU-06 · Tabla de pasos e iteraciones · M
 Como estudiante quiero ver cada iteración en una tabla para copiarla al taller o al quiz.
-- Columnas según el método. Los decimales se pueden configurar (4, 6, 8 o 10).
+- Columnas según el método. Los decimales se pueden configurar (4, 6, 8 o 10). Por defecto son 4, como en clase.
 - Al hacer clic en una fila, la gráfica salta a ese paso (ver HU-10).
 - Botones **Copiar** (formato de tabla pegable en Excel) y **Descargar CSV**.
 - La última fila se resalta y dice si el método convergió o no.
@@ -68,6 +75,13 @@ Como estudiante quiero saber si el resultado es confiable sin calcularlo a mano.
 ### HU-08 · Ejemplos precargados · D
 Como estudiante quiero ejemplos listos (que convergen, que divergen y casos singulares) para ver qué hace cada método en cada situación.
 - Cada módulo tiene al menos 3 ejemplos con una etiqueta que explica qué enseña cada uno.
+- Los ejemplos salen de `docs/ejercicios-curso.md`, que reúne los ejercicios de las diapositivas del curso.
+
+### HU-31 · Redondeo como en clase · D
+Como estudiante quiero que los pasos intermedios se redondeen como en el cuaderno para comparar mis cuentas con las de la app.
+- Un interruptor **Redondear como en clase** redondea cada paso intermedio a n decimales, los mismos de la tabla (HU-06).
+- Está apagado por defecto: sin él, todo se calcula con precisión completa.
+- Con el interruptor activo se reproducen los valores de la diapositiva. Por ejemplo, en N-1 la iteración 2 da (1.999, 3.0022), como en clase, en vez de (1.9987, 3.0023).
 
 ---
 
@@ -105,8 +119,11 @@ Como estudiante quiero factorizar A = LU y resolver el sistema para obtener x co
 
 ### HU-14 · Ver la eliminación paso a paso · M
 Como estudiante quiero ver cada multiplicador lᵢⱼ y cómo cambia la matriz para entender de dónde salen L y U.
-- Cada paso muestra la operación (por ejemplo `F₂ ← F₂ − (0.5)·F₁`), la matriz resultante y las celdas que cambiaron resaltadas.
+- Cada paso muestra la operación con la notación del curso, `f_q += λ·f_p` (por ejemplo `f₂ += 2f₁`), la matriz resultante y las celdas que cambiaron resaltadas.
+- El multiplicador pasa a L con la regla del curso: L₍q,p₎ = −λ (Doolittle: unos en la diagonal de L).
+- Vista de **una sola matriz**, como en el cuaderno: U en la diagonal y arriba de ella, y los multiplicadores de L abajo.
 - Después muestra la sustitución progresiva y la regresiva término por término.
+- Deseable: muestra det(A) = ∏ uᵢᵢ.
 
 ### HU-15 · Simulador LU · M
 Como estudiante quiero ver los planos del sistema para entender que la eliminación no cambia la solución.
@@ -137,6 +154,15 @@ Como estudiante quiero ver la trayectoria x⁽⁰⁾ → x⁽¹⁾ → … acerc
 
 ### HU-19 · Verificación Jacobi · M
 - ‖Ax − b‖∞ < ε.
+
+### HU-30 · Reordenar filas para lograr dominancia diagonal · M
+Como estudiante quiero que la app reordene las filas cuando el sistema no es diagonalmente dominante en el orden dado, como se hace en clase antes de iterar.
+- Aplica a Jacobi y a Gauss-Seidel/SOR.
+- Si A no es estrictamente diagonal dominante, se busca una permutación de filas que sí lo sea. Con n ≤ 6 hay a lo sumo 720 permutaciones.
+- Si existe, aparece el botón **Reordenar filas** con una explicación del intercambio (por ejemplo "intercambia las filas 2 y 3"). Al pulsarlo, A y b se reordenan juntos.
+- Si no existe ninguna, se muestra una advertencia y se permite calcular igual.
+- También se muestra la forma del curso: D X⁽ᵏ⁺¹⁾ = (D − A) X⁽ᵏ⁾ + B.
+- Ejercicios de referencia: J-1 y J-3 (se reordenan), GS-1 (se reordena) y GS-3 (no tiene permutación dominante).
 
 ---
 
@@ -172,6 +198,11 @@ Como estudiante quiero escribir f₁ y f₂ con el editor asistido (HU-04) y ver
 ### HU-25 · Iterar con Newton · M
 Como estudiante quiero la tabla de iteraciones para seguir el método paso a paso.
 - Columnas: k, xₖ, yₖ, f₁, f₂, det(J), error.
+- Cada iteración muestra, como en la diapositiva:
+  - F(xₖ) y J(xₖ).
+  - La inversa J⁻¹ = [[d, −b], [−c, a]] / (ad − bc).
+  - El producto J⁻¹F.
+  - La resta xₖ₊₁ = xₖ − J⁻¹F.
 - Cada paso se resuelve con la inversa analítica 2×2.
 - Si |det J| < 1e-12, se detiene con el mensaje "Jacobiano singular en (xₖ, yₖ): prueba otro punto inicial".
 
@@ -207,6 +238,7 @@ Como estudiante quiero abrir la calculadora desde una URL pública que se actual
 ## Definición de terminado (para cada HU)
 - El validador, el algoritmo y el verificador tienen tests, incluida al menos una propiedad fast-check.
 - Las funciones de visualización (`src/visualization/`) tienen tests de forma (número de puntos, rangos).
+- Los ejemplos resueltos de `docs/ejercicios-curso.md` (LU-1, LU-2, SOR-1 y N-1) son tests que reproducen los valores de la diapositiva.
 - `biome check`, `tsc` y `vitest` pasan. Los commits siguen Conventional Commits, uno por capa.
 
 ## Mapa HU → ramas
@@ -216,9 +248,9 @@ Como estudiante quiero abrir la calculadora desde una URL pública que se actual
 | `feat/app-shell` | HU-01, HU-05, HU-06, HU-07 |
 | `feat/matrix-editor` | HU-02, HU-03, HU-08 |
 | `feat/equation-editor` | HU-04 |
-| `feat/viz-engine` | HU-09, HU-10, HU-11, HU-12 |
+| `feat/viz-engine` | HU-09, HU-10, HU-11, HU-12 y HU-31 (o la primera rama de método que la necesite) |
 | `feat/lu` | HU-13 a HU-16 |
-| `feat/jacobi` | HU-17 a HU-19 |
-| `feat/gauss-seidel-sor` | HU-20 a HU-23 |
+| `feat/jacobi` | HU-17 a HU-19 y HU-30 |
+| `feat/gauss-seidel-sor` | HU-20 a HU-23 (reutiliza HU-30) |
 | `feat/newton-2x2` | HU-24 a HU-27 |
 | `ci/github-actions` · `ci/render` | HU-28 · HU-29 |
