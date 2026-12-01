@@ -13,6 +13,11 @@ interface ToleranceInputProps {
   /** Called only with valid tolerances. */
   onChange: (tol: number) => void;
   onValidityChange?: (valid: boolean) => void;
+  /**
+   * Start in "n decimales" mode with this n (e.g. a preloaded exercise).
+   * Read on mount: give the component a new key to apply another one.
+   */
+  initialDecimals?: number;
 }
 
 const modeButton = (active: boolean) =>
@@ -27,9 +32,14 @@ export function ToleranceInput({
   value,
   onChange,
   onValidityChange,
+  initialDecimals,
 }: ToleranceInputProps) {
-  const [mode, setMode] = useState<Mode>('value');
-  const [decimals, setDecimals] = useState<number>(TOL_DECIMALS.default);
+  const [mode, setMode] = useState<Mode>(
+    initialDecimals === undefined ? 'value' : 'decimals',
+  );
+  const [decimals, setDecimals] = useState<number>(
+    initialDecimals ?? TOL_DECIMALS.default,
+  );
 
   const changeMode = (next: Mode) => {
     setMode(next);

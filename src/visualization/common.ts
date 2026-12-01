@@ -190,11 +190,17 @@ export function surfaceTrace(
 /**
  * The path x⁽⁰⁾ → x⁽¹⁾ → … as joined points, plus the current point drawn
  * larger. Works for 2D and 3D points. `current` is clamped to the path.
+ * The current point is named "Paso k = <index>" unless `currentName` is
+ * given (a staircase path has several points per k).
  */
 export function trajectoryTrace(
   points: number[][],
   current: number,
-  { name = 'Trayectoria', color = SERIES_COLORS[1] }: TraceOptions = {},
+  {
+    name = 'Trayectoria',
+    color = SERIES_COLORS[1],
+    currentName,
+  }: Omit<TraceOptions, 'opacity'> & { currentName?: string } = {},
 ): Data[] {
   if (points.length === 0) return [];
   const is3D = (points[0]?.length ?? 0) >= 3;
@@ -215,7 +221,7 @@ export function trajectoryTrace(
   const marker = {
     type: is3D ? 'scatter3d' : 'scatter',
     mode: 'markers',
-    name: `Paso k = ${index}`,
+    name: currentName ?? `Paso k = ${index}`,
     x: [at[0]],
     y: [at[1]],
     ...(is3D ? { z: [at[2]] } : {}),
