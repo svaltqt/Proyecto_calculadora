@@ -8,7 +8,7 @@ description: Crea un módulo de método numérico completo (validador, algoritmo
 Sigue estos pasos en orden. Cada paso es un commit, y cada commit termina con el pie `Refs: HU-xx` de las HU que toca.
 
 0. Lee las HU del método en `docs/historias-usuario.md`. Luego:
-   `git checkout main && git pull && git checkout -b feat/<metodo>`
+   `git checkout master && git pull && git checkout -b feat/<metodo>`
 1. **Validador** en `src/core/validators/<metodo>.ts`
    - Esquema Zod para todas las entradas (dimensiones, valores finitos, tolerancia > 0, iteraciones máximas entero > 0).
    - Separa los **errores** (bloquean el cálculo) de las **advertencias** (dejan calcular, por ejemplo falta de dominancia diagonal).
@@ -37,4 +37,4 @@ Sigue estos pasos en orden. Cada paso es un commit, y cada commit termina con el
    - Commit: `feat(<metodo>): add ui`
 7. Ejecuta `npm run lint && npx tsc --noEmit && npm run test && npm run build`.
    Lista los commits de la rama y prepara el PR: título `feat(<metodo>): … [HU-a..HU-b]` y cuerpo con la plantilla, línea `HU:` incluida.
-   Detente. No hagas merge a `main`.
+   Detente. No hagas merge a `master`.
