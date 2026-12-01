@@ -35,3 +35,24 @@ export interface MethodResult<TSolution, TStep> {
   converged: boolean;
   iterations: number;
 }
+
+/**
+ * One term-by-term step of forward or backward substitution.
+ * `index` is 0-based; `formula` is LaTeX with the actual numbers substituted.
+ */
+export interface SubstitutionStep {
+  index: number;
+  formula: string;
+  value: number;
+}
+
+export interface SubstitutionResult {
+  solution: Vector;
+  steps: SubstitutionStep[];
+}
+
+/** `failingRows` holds the 0-based rows where |a_ii| <= sum of |a_ij|, j != i. */
+export interface DiagonalDominance {
+  dominant: boolean;
+  failingRows: number[];
+}
