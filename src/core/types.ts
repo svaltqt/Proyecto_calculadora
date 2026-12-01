@@ -1,6 +1,12 @@
 export type Matrix = number[][];
 export type Vector = number[];
 
+/** Ax = b */
+export interface LinearSystem {
+  A: Matrix;
+  b: Vector;
+}
+
 /**
  * Outcome of a validator. Errors block the computation; warnings are shown
  * but let it run. Messages are user-facing, so they are written in Spanish.

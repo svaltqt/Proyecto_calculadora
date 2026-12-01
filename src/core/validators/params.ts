@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { parseDecimal } from '@/core/parsers/number';
+
+export { parseDecimal };
 
 export const PARAM_DEFAULTS = {
   tol: 1e-6,
@@ -39,19 +42,6 @@ export const relaxationParamsSchema = iterativeParamsSchema.extend({
 
 export type IterativeParams = z.infer<typeof iterativeParamsSchema>;
 export type RelaxationParams = z.infer<typeof relaxationParamsSchema>;
-
-const DECIMAL = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?$/i;
-
-/**
- * Reads what the user typed. Accepts a decimal point or comma and scientific
- * notation (1e-6). Returns null for anything else, including '' and overflow.
- */
-export function parseDecimal(raw: string): number | null {
-  const text = raw.trim();
-  if (!DECIMAL.test(text)) return null;
-  const value = Number(text.replace(',', '.'));
-  return Number.isFinite(value) ? value : null;
-}
 
 export type ParamCheck =
   | { ok: true; value: number }
