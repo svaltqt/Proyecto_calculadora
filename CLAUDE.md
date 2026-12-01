@@ -34,7 +34,7 @@ Reglas:
 Antes de cada commit, ejecuta lint, tsc y test. Todo debe pasar.
  
 ## Git
-- `main` siempre está estable. Cada tarea se hace en una rama nueva desde `main`.
+- `master` siempre está estable. Cada tarea se hace en una rama nueva desde `master`.
 - Prefijos de rama: `chore/`, `feat/`, `test/`, `ci/`, `fix/`, `docs/`.
 - Conventional Commits, un commit por capa:
   `feat(lu): add validator`, `feat(lu): add algorithm`, `feat(lu): add verifier`,
@@ -43,7 +43,7 @@ Antes de cada commit, ejecuta lint, tsc y test. Todo debe pasar.
 - Título del PR: `<tipo>(<alcance>): <resumen> [HU-13..HU-16]`.
 - Cuerpo del PR: llena `.github/pull_request_template.md`. La línea `HU:` es obligatoria (en `chore/` y `docs/` puede decir "Sin HU").
   El workflow `pr-hu-check` falla si falta o si cita una HU que no existe.
-- No hagas push ni merge a `main` sin que yo lo pida.
+- No hagas push ni merge a `master` sin que yo lo pida.
 ## Requisitos
 Las historias de usuario están en `docs/historias-usuario.md`. Léelas antes de implementar y cumple sus criterios de aceptación.
  
