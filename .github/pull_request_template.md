@@ -17,6 +17,6 @@ HU:
 
 ## Checklist
 - [ ] `npm run lint`
-- [ ] `npx tsc --noEmit`
+- [ ] `npx tsc -b`
 - [ ] `npm run test`
 - [ ] Cada commit lleva `Refs: HU-…` en el pie
