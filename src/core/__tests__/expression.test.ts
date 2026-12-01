@@ -89,7 +89,7 @@ describe('parseExpression', () => {
         'La variable «z» no está permitida en la posición 5: usa solo x, y.',
       position: 4,
     });
-    expect(errorOf('x1 + y')?.message).toContain('«x1»');
+    expect(errorOf('x3 + y')?.message).toContain('«x3»');
   });
 
   it('names a function that is not available', () => {
@@ -137,8 +137,132 @@ describe('parseExpression', () => {
     expect(errorOf('x $ y')?.message).toBe(
       'El carácter «$» no está permitido en la posición 3.',
     );
-    expect(errorOf('x^2 = 1')?.message).toContain('Quita el «=»');
     expect(errorOf('   ')).toEqual({ message: 'Escribe una expresión.' });
+  });
+});
+
+const valueAt = (text: string, scope: Record<string, number> = {}) => {
+  const result = parseExpression(text);
+  if (!result.ok) throw new Error(`${text}: ${result.errors[0].message}`);
+  return result.node.evaluate(scope) as number;
+};
+
+const POINTS = [
+  { x: 0.7, y: -1.3 },
+  { x: 2, y: 3 },
+  { x: -2.5, y: 0.4 },
+];
+
+describe('course syntax', () => {
+  it('reads log( as base 10 and ln( as natural, without chaining them', () => {
+    expect(prepared('log(x)')).toBe('log10(x)');
+    expect(prepared('ln(x)')).toBe('log(x)');
+    expect(prepared('ln(x) + log(y) + log10(x)')).toBe(
+      'log(x) + log10(y) + log10(x)',
+    );
+    expect(valueAt('log(100)')).toBeCloseTo(2, 14);
+    expect(valueAt('ln(e)')).toBeCloseTo(1, 14);
+  });
+
+  it('shows which logarithm it read in the preview', () => {
+    const base10 = parseExpression('log(x)');
+    expect(base10.ok && base10.tex).toBe('\\log_{10}\\left( x\\right)');
+    const natural = parseExpression('ln(x)');
+    expect(natural.ok && natural.tex).toBe('\\ln\\left( x\\right)');
+  });
+
+  it('accepts sen( as sin(', () => {
+    expect(prepared('sen(x) + 2sen(y)')).toBe('sin(x) + 2 sin(y)');
+    for (const point of POINTS) {
+      expect(valueAt('x sen(x) - y cos(x)', point)).toBe(
+        valueAt('x sin(x) - y cos(x)', point),
+      );
+    }
+    expect(errorOf('sen x')?.message).toBe(
+      '«sen» necesita paréntesis en la posición 1: escribe sen(…).',
+    );
+  });
+
+  it('accepts x1 and x2 as x and y', () => {
+    expect(prepared('x1^2 + x2')).toBe('x^2 + y');
+    expect(prepared('3x1x2')).toBe('3 x y');
+    expect(prepared('x2(x1 + 1)')).toBe('y*(x + 1)');
+    for (const point of POINTS) {
+      expect(valueAt('x1^2 + 3x1x2 - x2', point)).toBe(
+        valueAt('x^2 + 3xy - y', point),
+      );
+    }
+  });
+
+  it('turns lhs = rhs into lhs − (rhs)', () => {
+    for (const point of POINTS) {
+      expect(valueAt('y + 3xy^2 = 57', point)).toBe(
+        valueAt('y + 3xy^2 - 57', point),
+      );
+      expect(valueAt('x^2 = y + 1', point)).toBeCloseTo(
+        valueAt('x^2 - y - 1', point),
+        12,
+      );
+    }
+  });
+
+  it('keeps the equation as typed for the preview, and f = 0 below it', () => {
+    const result = parseExpression('x^2 + y^2 = 4');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.equationTex).toBe('{ x}^{2}+{ y}^{2} = 4');
+    expect(result.tex).toBe('{ x}^{2}+{ y}^{2}-4');
+    const compound = parseExpression('x = y + 1');
+    expect(compound.ok && compound.tex).toBe(' x-\\left( y+1\\right)');
+    const plain = parseExpression('x^2 + y^2 - 4');
+    expect(plain.ok && plain.equationTex).toBeNull();
+    // "= 0" adds nothing: f is the left side, without "− 0".
+    const zero = parseExpression('x^2 + x*y - 10 = 0');
+    expect(zero.ok && zero.tex).toBe('{ x}^{2}+ x\\cdot y-10');
+    expect(zero.ok && zero.equationTex).toBe('{ x}^{2}+ x\\cdot y-10 = 0');
+  });
+
+  it('points at errors on the right side of the "="', () => {
+    expect(errorOf('x = y + z')).toEqual({
+      message:
+        'La variable «z» no está permitida en la posición 9: usa solo x, y.',
+      position: 8,
+    });
+    expect(errorOf('x = (y + 1')?.position).toBe(4);
+  });
+
+  it('rejects two or more "=" and an empty side', () => {
+    expect(errorOf('x = y = 1')).toEqual({
+      message:
+        'Hay más de un «=»: la ecuación solo puede tener uno. Sobra el que está en la posición 7.',
+      position: 6,
+    });
+    expect(errorOf('= 5')?.message).toBe(
+      'Falta el lado izquierdo del «=» en la posición 1.',
+    );
+    expect(errorOf('x^2 =  ')?.message).toBe(
+      'Falta el lado derecho del «=» en la posición 5.',
+    );
+  });
+
+  it('reads the course templates and the solved example N-1 at x⁽⁰⁾', () => {
+    for (const text of [
+      'x^2 + x*y - 10 = 0',
+      'y + 3x*y^2 = 57',
+      'x^2 + y^2 = 4',
+      'e^x - y = 1',
+    ]) {
+      expect(parseExpression(text).ok).toBe(true);
+    }
+    // F(1.5, 3.5) = (−2.5, 1.625), as on the slide.
+    expect(valueAt('x^2 + x*y - 10 = 0', { x: 1.5, y: 3.5 })).toBeCloseTo(
+      -2.5,
+      12,
+    );
+    expect(valueAt('y + 3x*y^2 = 57', { x: 1.5, y: 3.5 })).toBeCloseTo(
+      1.625,
+      12,
+    );
   });
 });
 
@@ -172,6 +296,8 @@ const { expr } = fc.letrec<{
     ['pi', 'pi'],
     ['π', 'pi'],
     ['e', 'e'],
+    ['x1', 'x'],
+    ['x2', 'y'],
   ),
   product: fc
     .tuple(
@@ -181,6 +307,7 @@ const { expr } = fc.letrec<{
         ['xy', 'x*y'],
         ['xxy', 'x*x*y'],
         ['yx', 'y*x'],
+        ['x1x2', 'x*y'],
       ),
     )
     .map(([c, [typed, hand]]): Pair => [`${c}${typed}`, `${c}*${hand}`]),
@@ -191,9 +318,11 @@ const { expr } = fc.letrec<{
     .tuple(
       fc.constantFrom<Pair>(
         ['ln', 'log'],
+        ['log', 'log10'],
         ['log10', 'log10'],
         ['sqrt', 'sqrt'],
         ['sin', 'sin'],
+        ['sen', 'sin'],
         ['cos', 'cos'],
         ['tan', 'tan'],
         ['exp', 'exp'],
@@ -240,6 +369,26 @@ describe('property', () => {
         const scope = { x, y };
         expect(
           sameValue(result.node.evaluate(scope), evaluate(hand, scope)),
+        ).toBe(true);
+      }),
+    );
+  });
+
+  it('evaluates lhs = rhs like (lhs) − (rhs) written by hand', () => {
+    const point = fc.double({ min: -3, max: 3, noNaN: true });
+    fc.assert(
+      fc.property(expr, expr, point, point, ([a, ah], [b, bh], x, y) => {
+        const typed = `${a} = ${b}`;
+        const result = parseExpression(typed);
+        if (!result.ok) {
+          throw new Error(`${typed}: ${result.errors[0].message}`);
+        }
+        const scope = { x, y };
+        expect(
+          sameValue(
+            result.node.evaluate(scope),
+            evaluate(`(${ah}) - (${bh})`, scope),
+          ),
         ).toBe(true);
       }),
     );
