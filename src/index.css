@@ -21,6 +21,8 @@
   --color-ok-soft: #e2f3ea;
   --color-bad: #b3261e;
   --color-bad-soft: #fbe5e3;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fbf1dc;
 }
 
 @layer base {
@@ -41,6 +43,8 @@
       --color-ok-soft: #123a2c;
       --color-bad: #ff8a80;
       --color-bad-soft: #3d1c1f;
+      --color-warn: #f2b755;
+      --color-warn-soft: #3a2c10;
     }
   }
 

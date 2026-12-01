@@ -1,4 +1,4 @@
-import type { ComponentType, LazyExoticComponent } from 'react';
+import { type ComponentType, type LazyExoticComponent, lazy } from 'react';
 
 export type ModuleStatus = 'available' | 'coming-soon';
 
@@ -35,7 +35,8 @@ export const modules: ModuleEntry[] = [
     description:
       'Factoriza A = LU y resuelve Ax = b con sustitución progresiva y regresiva.',
     formula: 'A = LU,\\quad Ly = b,\\quad Ux = y',
-    status: 'coming-soon',
+    status: 'available',
+    component: lazy(() => import('@/modules/lu/LuPage')),
   },
   {
     id: 'jacobi',
